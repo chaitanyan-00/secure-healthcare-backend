@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare API Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+        }
+        
+        .role-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .role-selector {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .role-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .role-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .role-doctor {
+            background: #28a745;
+            color: white;
+        }
+        
+        .role-nurse {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .role-admin {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .active-role {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            font-size: 18px;
+        }
+        
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .api-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .api-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .api-card code {
+            background: #f4f4f4;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        
+        .api-btn {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .api-btn-get {
+            background: #007bff;
+            color: white;
+        }
+        
+        .api-btn-post {
+            background: #28a745;
+            color: white;
+        }
+        
+        .api-btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .api-btn:hover {
+            opacity: 0.8;
+            transform: translateY(-1px);
+        }
+        
+        .response-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .response-content {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .patient-table, .audit-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .patient-table th, .audit-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .patient-table td, .audit-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .patient-table tr:hover, .audit-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .redacted {
+            color: #dc3545;
+            font-style: italic;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        
+        .create-form {
+            margin-top: 15px;
+        }
+        
+        .create-form input, .create-form select, .create-form textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .api-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Secure Healthcare API - Test Interface</h1>
+            <p>Demonstrating Role-Based Access Control, Clinical Notes Protection, and Audit Logging</p>
+            <p><strong>Server:</strong> <span id="serverStatus">Checking...</span></p>
+        </div>
+        
+        <div class="role-section">
+            <h2>🔐 Select Your Role</h2>
+            <div class="role-selector">
+                <button class="role-btn role-doctor" onclick="setRole('DOCTOR')">👨‍⚕️ DOCTOR (Full Access)</button>
+                <button class="role-btn role-nurse" onclick="setRole('NURSE')">👩‍⚕️ NURSE (No Clinical Notes)</button>
+                <button class="role-btn role-admin" onclick="setRole('ADMIN')">📊 ADMIN (No Clinical Notes)</button>
+            </div>
+            <div class="active-role">
+                Current Role: <strong id="currentRole">Not Set</strong>
+                <br>
+                <small id="roleHint">🔓 DOCTOR can see clinical notes | 🔒 Others cannot</small>
+            </div>
+        </div>
+        
+        <div class="api-grid">
+            <div class="api-card">
+                <h3>📋 Patient Records</h3>
+                <code>GET /patients</code>
+                <button class="api-btn api-btn-get" onclick="getAllPatients()">Get All Patients</button>
+                <code>GET /patients/&lt;id&gt;</code>
+                <button class="api-btn api-btn-get" onclick="getPatient(1)">Get Patient #1 (John Doe)</button>
+                <button class="api-btn api-btn-get" onclick="getPatient(2)">Get Patient #2 (Jane Smith)</button>
+                <button class="api-btn api-btn-get" onclick="getPatient(3)">Get Patient #3 (Bob Johnson)</button>
+            </div>
+            
+            <div class="api-card">
+                <h3>➕ Create New Patient</h3>
+                <code>POST /patients</code>
+                <div class="create-form">
+                    <input type="text" id="name" placeholder="Name" value="Test Patient">
+                    <input type="number" id="age" placeholder="Age" value="30">
+                    <select id="gender">
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                    <select id="status">
+                        <option>Pending</option>
+                        <option>Confirmed</option>
+                        <option>Completed</option>
+                    </select>
+                    <textarea id="notes" rows="3" placeholder="Clinical Notes (only visible to DOCTOR)">Test diagnosis - Patient in good health</textarea>
+                    <button class="api-btn api-btn-post" onclick="createPatient()">Create Patient</button>
+                </div>
+            </div>
+            
+            <div class="api-card">
+                <h3>📜 Audit Trail</h3>
+                <code>GET /audit</code>
+                <button class="api-btn api-btn-get" onclick="viewAuditLog()">View All Audit Logs</button>
+                <code>GET /audit/patient/&lt;id&gt;</code>
+                <button class="api-btn api-btn-get" onclick="viewPatientAudit(1)">View Logs for Patient #1</button>
+                <button class="api-btn api-btn-delete" onclick="clearAuditLogs()">Clear All Logs (Doctor Only)</button>
+            </div>
+        </div>
+        
+        <div class="response-section">
+            <div class="response-header">
+                <h3>📡 API Response</h3>
+                <button onclick="clearResponse()" style="padding:5px 10px;">Clear</button>
+            </div>
+            <div id="response" class="response-content">
+                Click any button to see API response...
+            </div>
+        </div>
+        
+        <div class="api-card">
+            <h3>📊 Patient Database (Live View)</h3>
+            <div id="patientTableView">
+                <div class="loading">Loading patients...</div>
+            </div>
+        </div>
+        
+        <div class="api-card">
+            <h3>📝 Recent Audit Logs</h3>
+            <div id="auditTableView">
+                <div class="loading">Loading audit logs...</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentRole = localStorage.getItem('role') || 'DOCTOR';
+        let allPatients = [];
+        let auditLogs = [];
+        
+        // Set initial role
+        document.getElementById('currentRole').innerHTML = currentRole;
+        updateRoleHint();
+        
+        async function checkServer() {
+            try {
+                const response = await fetch('http://localhost:5000/');
+                if (response.ok) {
+                    document.getElementById('serverStatus').innerHTML = '✅ Connected';
+                    document.getElementById('serverStatus').style.color = '#28a745';
+                    loadInitialData();
+                } else {
+                    document.getElementById('serverStatus').innerHTML = '❌ Not Connected';
+                    document.getElementById('serverStatus').style.color = '#dc3545';
+                }
+            } catch (error) {
+                document.getElementById('serverStatus').innerHTML = '❌ Server Offline';
+                document.getElementById('serverStatus').style.color = '#dc3545';
+            }
+        }
+        
+        function setRole(role) {
+            currentRole = role;
+            localStorage.setItem('role', role);
+            document.getElementById('currentRole').innerHTML = role;
+            updateRoleHint();
+            loadInitialData();
+            displayResponse(`✅ Role changed to: ${role}\n${role === 'DOCTOR' ? '🔓 Clinical notes are now visible' : '🔒 Clinical notes are now hidden'}`);
+        }
+        
+        function updateRoleHint() {
+            const hint = document.getElementById('roleHint');
+            if (currentRole === 'DOCTOR') {
+                hint.innerHTML = '🔓 DOCTOR mode: You can see all clinical notes';
+                hint.style.color = '#90EE90';
+            } else {
+                hint.innerHTML = '🔒 Non-DOCTOR mode: Clinical notes are redacted';
+                hint.style.color = '#FFB6C1';
+            }
+        }
+        
+        async function loadInitialData() {
+            await getAllPatientsSilent();
+            await getAuditLogsSilent();
+        }
+        
+        async function getAllPatientsSilent() {
+            try {
+                const response = await fetch('http://localhost:5000/patients', {
+                    headers: { 'role': currentRole }
+                });
+                const data = await response.json();
+                allPatients = data.patients || [];
+                renderPatientTable();
+            } catch (error) {
+                console.error('Error loading patients:', error);
+            }
+        }
+        
+        async function getAuditLogsSilent() {
+            if (currentRole === 'DOCTOR') {
+                try {
+                    const response = await fetch('http://localhost:5000/audit', {
+                        headers: { 'role': currentRole }
+                    });
+                    const data = await response.json();
+                    auditLogs = data.audit_logs || [];
+                    renderAuditTable();
+                } catch (error) {
+                    console.error('Error loading audit logs:', error);
+                }
+            } else {
+                renderAuditTable();
+            }
+        }
+        
+        function renderPatientTable() {
+            const container = document.getElementById('patientTableView');
+            if (!allPatients.length) {
+                container.innerHTML = '<div class="loading">No patients found</div>';
+                return;
+            }
+            
+            let html = '<table class="patient-table"><thead><tr>';
+            html += '<th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Status</th><th>Clinical Notes</th>';
+            html += '</tr></thead><tbody>';
+            
+            allPatients.forEach(patient => {
+                html += '<tr>';
+                html += `<td>${patient.id}</td>`;
+                html += `<td>${patient.name}</td>`;
+                html += `<td>${patient.age}</td>`;
+                html += `<td>${patient.gender}</td>`;
+                html += `<td>${patient.appointment_status}</td>`;
+                const notesClass = patient.clinical_notes.includes('REDACTED') ? 'redacted' : '';
+                html += `<td class="${notesClass}">${patient.clinical_notes}</td>`;
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+        
+        function renderAuditTable() {
+            const container = document.getElementById('auditTableView');
+            if (currentRole !== 'DOCTOR') {
+                container.innerHTML = '<div class="loading">🔒 Only DOCTOR can view audit logs</div>';
+                return;
+            }
+            
+            if (!auditLogs.length) {
+                container.innerHTML = '<div class="loading">No audit logs found</div>';
+                return;
+            }
+            
+            let html = '<table class="audit-table"><thead><tr>';
+            html += '<th>Timestamp</th><th>Patient ID</th><th>Accessed By</th><th>Action</th>';
+            html += '</tr></thead><tbody>';
+            
+            auditLogs.slice(0, 20).forEach(log => {
+                html += '<tr>';
+                html += `<td>${new Date(log.timestamp).toLocaleString()}</td>`;
+                html += `<td>${log.patient_id}</td>`;
+                html += `<td><strong>${log.accessed_by}</strong></td>`;
+                html += `<td>${log.action}</td>`;
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            if (auditLogs.length > 20) {
+                html += `<p><small>Showing last 20 of ${auditLogs.length} logs</small></p>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        function displayResponse(message, isError = false) {
+            const responseDiv = document.getElementById('response');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = isError ? '#dc3545' : '#90EE90';
+            responseDiv.innerHTML = `[${timestamp}] ${message}`;
+        }
+        
+        function clearResponse() {
+            document.getElementById('response').innerHTML = 'Response cleared. Click any button to test API...';
+        }
+        
+        async function getAllPatients() {
+            displayResponse(`⏳ GET /patients with role: ${currentRole}`);
+            try {
+                const response = await fetch('http://localhost:5000/patients', {
+                    headers: { 'role': currentRole }
+                });
+                const data = await response.json();
+                displayResponse(`✅ GET /patients\nStatus: ${response.status}\nRole: ${currentRole}\nCount: ${data.count}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+                await getAllPatientsSilent();
+            } catch (error) {
+                displayResponse(`❌ Error: ${error.message}\n\nMake sure Flask server is running on http://localhost:5000`, true);
+            }
+        }
+        
+        async function getPatient(id) {
+            displayResponse(`⏳ GET /patients/${id} with role: ${currentRole}`);
+            try {
+                const response = await fetch(`http://localhost:5000/patients/${id}`, {
+                    headers: { 'role': currentRole }
+                });
+                const data = await response.json();
+                displayResponse(`✅ GET /patients/${id}\nStatus: ${response.status}\nRole: ${currentRole}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+                await getAllPatientsSilent();
+                await getAuditLogsSilent();
+            } catch (error) {
+                displayResponse(`❌ Error: ${error.message}`, true);
+            }
+        }
+        
+        async function createPatient() {
+            const name = document.getElementById('name').value;
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const status = document.getElementById('status').value;
+            const notes = document.getElementById('notes').value;
+            
+            const patientData = {
+                name, age, gender,
+                appointment_status: status,
+                clinical_notes: notes
+            };
+            
+            displayResponse(`⏳ POST /patients with role: ${currentRole}\nData: ${JSON.stringify(patientData, null, 2)}`);
+            
+            try {
+                const response = await fetch('http://localhost:5000/patients', {
+                    method: 'POST',
+                    headers: {
+                        'role': currentRole,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(patientData)
+                });
+                const data = await response.json();
+                displayResponse(`${response.ok ? '✅' : '❌'} POST /patients\nStatus: ${response.status}\nRole: ${currentRole}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+                await getAllPatientsSilent();
+                await getAuditLogsSilent();
+            } catch (error) {
+                displayResponse(`❌ Error: ${error.message}`, true);
+            }
+        }
+        
+        async function viewAuditLog() {
+            if (currentRole !== 'DOCTOR') {
+                displayResponse(`❌ Forbidden: Only DOCTOR can view audit logs. Your role: ${currentRole}`, true);
+                return;
+            }
+            
+            displayResponse(`⏳ GET /audit with role: ${currentRole}`);
+            try {
+                const response = await fetch('http://localhost:5000/audit', {
+                    headers: { 'role': currentRole }
+                });
+                const data = await response.json();
+                displayResponse(`✅ GET /audit\nStatus: ${response.status}\nTotal Logs: ${data.total_logs}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+                await getAuditLogsSilent();
+            } catch (error) {
+                displayResponse(`❌ Error: ${error.message}`, true);
+            }
+        }
+        
+        async function viewPatientAudit(patientId) {
+            if (currentRole !== 'DOCTOR') {
+                displayResponse(`❌ Forbidden: Only DOCTOR can view audit logs. Your role: ${currentRole}`, true);
+                return;
+            }
+            
+            displayResponse(`⏳ GET /audit/patient/${patientId} with role: ${currentRole}`);
+            try {
+                const response = await fetch(`http://localhost:5000/audit/patient/${patientId}`, {
+                    headers: { 'role': currentRole }
+                });
+                const data = await response.json();
+                displayResponse(`✅ GET /audit/patient/${patientId}\nStatus: ${response.status}\nTotal Logs: ${data.total_logs}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+                await getAuditLogsSilent();
+            } catch (error) {
+                displayResponse(`❌ Error: ${error.message}`, true);
+            }
+        }
+        
+        async function clearAuditLogs() {
+            if (currentRole !== 'DOCTOR') {
+                displayResponse(`❌ Forbidden: Only DOCTOR can clear audit logs. Your role: ${currentRole}`, true);
+                return;
+            }
+            
+            if (!confirm('⚠️ WARNING: This will delete ALL audit logs. Are you sure?')) return;
+            
+            displayResponse(`⏳ DELETE /audit/clear with role: ${currentRole}`);
+            try {
+                const response = await fetch('http://localhost:5000/audit/clear', {
+                    method: 'DELETE',
+                    headers: { 'role': currentRole }
+                });
+                const data = await response.json();
+                displayResponse(`✅ DELETE /audit/clear\nStatus: ${response.status}\n\nResponse:\n${JSON.stringify(data, null, 2)}`);
+                await getAuditLogsSilent();
+            } catch (error) {
+                displayResponse(`❌ Error: ${error.message}`, true);
+            }
+        }
+        
+        // Initial load
+        checkServer();
+        setInterval(() => {
+            getAllPatientsSilent();
+            if (currentRole === 'DOCTOR') getAuditLogsSilent();
+        }, 5000);
+    </script>
+</body>
+</html>
